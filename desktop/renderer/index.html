@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+    <title>Vilki Scanner</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🎯</span>
+                <h1>Vilki Scanner</h1>
+            </div>
+            <div class="status-bar">
+                <span id="status" class="status status-offline">Офлайн</span>
+                <span id="forks-count" class="forks-count">Вилок: 0</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="nav">
+                    <button class="nav-btn active" data-view="dashboard">
+                        📊 Дашборд
+                    </button>
+                    <button class="nav-btn" data-view="forks">
+                        🎯 Вилки
+                    </button>
+                    <button class="nav-btn" data-view="settings">
+                        ⚙️ Настройки
+                    </button>
+                    <button class="nav-btn" data-view="logs">
+                        📝 Логи
+                    </button>
+                </nav>
+
+                <div class="control-panel">
+                    <button id="start-btn" class="btn btn-start">
+                        ▶️ Старт
+                    </button>
+                    <button id="stop-btn" class="btn btn-stop" disabled>
+                        ⏹️ Стоп
+                    </button>
+                </div>
+
+                <div class="stats-panel">
+                    <h3>Статистика</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Всего вилок:</span>
+                        <span id="total-forks" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Прибыльных:</span>
+                        <span id="profitable-forks" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Средняя %:</span>
+                        <span id="avg-profit" class="stat-value">0%</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <section class="content">
+                <!-- Dashboard View -->
+                <div id="dashboard-view" class="view active">
+                    <h2>Дашборд</h2>
+
+                    <div class="cards">
+                        <div class="card">
+                            <div class="card-icon">📈</div>
+                            <div class="card-content">
+                                <h3>Live Вилки</h3>
+                                <p id="live-forks-count" class="card-value">0</p>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-icon">🕐</div>
+                            <div class="card-content">
+                                <h3>Prematch Вилки</h3>
+                                <p id="prematch-forks-count" class="card-value">0</p>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-icon">💰</div>
+                            <div class="card-content">
+                                <h3>Лучшая вилка</h3>
+                                <p id="best-fork-profit" class="card-value">0%</p>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-icon">🏆</div>
+                            <div class="card-content">
+                                <h3>Букмекеры</h3>
+                                <p id="bookmakers-count" class="card-value">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recent-forks">
+                        <h3>Последние вилки</h3>
+                        <div id="forks-table-container">
+                            <table class="forks-table">
+                                <thead>
+                                    <tr>
+                                        <th>Время</th>
+                                        <th>Событие</th>
+                                        <th>Рынок</th>
+                                        <th>Доходность</th>
+                                        <th>Букмекеры</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="forks-tbody">
+                                    <tr class="empty-row">
+                                        <td colspan="5">Вилок пока нет</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Forks View -->
+                <div id="forks-view" class="view">
+                    <h2>Все вилки</h2>
+
+                    <div class="filters">
+                        <select id="sport-filter" class="filter-select">
+                            <option value="all">Все виды спорта</option>
+                            <option value="football">Футбол</option>
+                            <option value="tennis">Теннис</option>
+                            <option value="basketball">Баскетбол</option>
+                            <option value="hockey">Хоккей</option>
+                        </select>
+
+                        <select id="market-filter" class="filter-select">
+                            <option value="all">Все рынки</option>
+                            <option value="1X2">1X2</option>
+                            <option value="Total">Тоталы</option>
+                            <option value="Handicap">Форы</option>
+                        </select>
+
+                        <input type="number" id="min-profit" class="filter-input"
+                               placeholder="Мин. %" value="1.0" step="0.1">
+
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="live-only">
+                            Только Live
+                        </label>
+                    </div>
+
+                    <div id="forks-list" class="forks-list">
+                        <!-- Вилки будут добавлены здесь -->
+                    </div>
+                </div>
+
+                <!-- Settings View -->
+                <div id="settings-view" class="view">
+                    <h2>Настройки</h2>
+
+                    <div class="settings-section">
+                        <h3>Основные</h3>
+
+                        <div class="form-group">
+                            <label for="min-profitability">Мин. доходность (%):</label>
+                            <input type="number" id="min-profitability" value="1.0" step="0.1" min="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="update-interval">Интервал обновления (сек):</label>
+                            <input type="number" id="update-interval" value="1.0" step="0.1" min="0.5">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="max-odds">Макс. кэф для фильтрации:</label>
+                            <input type="number" id="max-odds" value="5.0" step="0.5" min="1">
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Букмекеры</h3>
+
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="bk-pinnacle" checked>
+                                Pinnacle (эталон)
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="bk-marathon" checked>
+                                Marathonbet
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="bk-fonbet">
+                                Фонбет
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="bk-olimp">
+                                Олимп
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Авто-беттинг</h3>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="auto-bet">
+                                Автоматическая простановка
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="anti-detect" checked>
+                                Антидетект режим
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="mouse-simulation" checked>
+                                Эмуляция мыши
+                            </label>
+                        </div>
+                    </div>
+
+                    <button id="save-settings" class="btn btn-primary">Сохранить</button>
+                </div>
+
+                <!-- Logs View -->
+                <div id="logs-view" class="view">
+                    <h2>Логи</h2>
+
+                    <div class="logs-toolbar">
+                        <button id="clear-logs" class="btn btn-small">Очистить</button>
+                        <button id="export-logs" class="btn btn-small">Экспорт</button>
+                        <select id="log-level" class="filter-select">
+                            <option value="all">Все уровни</option>
+                            <option value="INFO">INFO</option>
+                            <option value="WARNING">WARNING</option>
+                            <option value="ERROR">ERROR</option>
+                        </select>
+                    </div>
+
+                    <div id="logs-container" class="logs-container">
+                        <div class="log-entry log-info">
+                            <span class="log-time">00:00:00</span>
+                            <span class="log-level">INFO</span>
+                            <span class="log-message">Система готова к работе</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

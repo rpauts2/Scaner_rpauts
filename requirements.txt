@@ -1,0 +1,72 @@
+# =====================================================
+# GHOST IMPERIUM v1.0 Professional
+# Python Dependencies
+# =====================================================
+
+# Core
+httpx>=0.25.0
+aiohttp>=3.9.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+pyyaml>=6.0
+
+# Async
+asyncio>=3.4.3
+aioredis>=2.0.0
+
+# Database
+redis>=5.0.0
+
+# Logging
+loguru>=0.7.0
+
+# Math & Data
+numpy>=1.26.0
+pandas>=2.1.0
+
+# String Matching
+fuzzywuzzy>=0.18.0
+python-Levenshtein>=0.23.0
+
+# Browser Automation
+playwright>=1.40.0
+playwright-stealth>=1.0.0
+
+# WebSocket
+websockets>=12.0
+
+# Flask SocketIO
+eventlet>=0.33.0
+
+# JSON
+orjson>=3.9.0
+
+# Telegram Bot
+aiogram>=3.4.0
+
+# Dashboard
+streamlit>=1.29.0
+plotly>=5.18.0
+matplotlib>=3.8.0
+
+# Captcha Solvers
+python-anticaptcha>=0.5.0
+
+# Proxy
+aiohttp-socks>=0.8.0
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+
+# Utils
+python-dotenv>=1.0.0
+pyyaml>=6.0
+
+# EXE Builder
+pyinstaller>=6.0.0
+
+# Desktop UI
+PyQt6>=6.6.0
+customtkinter>=5.2.0
+cryptography>=41.0.0

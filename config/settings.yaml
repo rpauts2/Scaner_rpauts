@@ -1,0 +1,95 @@
+# =====================================================
+# GHOST IMPERIUM v1.0 Professional
+# Configuration File
+# =====================================================
+
+# Основные настройки системы
+system:
+  name: "GHOST IMPERIUM"
+  version: "1.0.0"
+  mode: "auto"  # auto, semi, manual
+  language: "ru"
+
+# Режим авто-пилота
+auto_pilot:
+  enabled: true
+  max_stake: 5000          # Макс. ставка без подтверждения (₽)
+  max_daily_bets: 50       # Лимит ставок в день
+  min_profit_percent: 1.0  # Мин. доходность вилки (%)
+  
+# Защита аккаунтов
+protection:
+  active_hours: [8, 23]        # Часы активности (не ставить ночью)
+  min_break_minutes: 30        # Мин. пауза между ставками
+  randomize_stakes: true       # Рандомизация сумм ставок
+  simulate_human: true         # Симуляция поведения человека
+  visit_other_pages: true      # Прогулки по сайту БК
+  
+# Уведомления
+notifications:
+  telegram:
+    enabled: false
+    token: ""              # Вставьте токен от @BotFather
+    chat_id: ""            # Вставьте ваш Chat ID
+  critical_only: false     # Если true — только важные уведомления
+  
+# Букмекеры
+bookmakers:
+  pinnacle:
+    enabled: true
+    api_key: ""            # Вставьте API ключ Pinnacle
+    priority: 1            # Приоритет (1 = самый высокий)
+    
+  marathon:
+    enabled: true
+    priority: 2
+    
+  fonbet:
+    enabled: true
+    priority: 2
+    
+  olimp:
+    enabled: true
+    priority: 3
+    
+  1xbet:
+    enabled: true
+    priority: 3
+    
+  betwinner:
+    enabled: true
+    priority: 3
+
+# Управление банком
+bankroll:
+  total_budget: 100000         # Общий бюджет для отыгрыша (₽)
+  kelly_fraction: 0.25         # Quarter-Kelly (0.25 = консервативно)
+  min_stake: 100               # Мин. ставка (₽)
+  max_stake_percent: 5.0       # Макс. % от банка на ставку
+  auto_rebalance: true         # Авто-ребалансировка между БК
+  
+# Бонусы
+bonus:
+  enabled: true
+  auto_activation: true        # Авто-активация бонусов
+  min_ev: 0.5                  # Мин. ожидаемая ценность бонуса
+  track_deadlines: true        # Отслеживание дедлайнов
+  
+# База данных
+database:
+  type: "sqlite"
+  path: "data/database.db"
+  backup_interval: 300         # Авто-бэкап каждые 300 сек
+  
+# Логирование
+logging:
+  level: "INFO"                # DEBUG, INFO, WARNING, ERROR
+  save_to_file: true
+  retention_days: 30           # Хранить логи 30 дней
+  
+# Производительность
+performance:
+  workers: 4                   # Количество воркеров
+  redis_host: "localhost"
+  redis_port: 6379
+  cache_ttl: 60                # TTL кэша в секундах

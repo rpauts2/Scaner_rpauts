@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GHOST IMPERIUM - Настройки</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 36px;
+            background: linear-gradient(90deg, #00ff88, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+        h2 {
+            color: #00ff88;
+            margin-top: 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #888;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+        button {
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+        button:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚙️ Настройки системы</h1>
+        </div>
+        
+        <div class="section">
+            <h2>🎯 Основные настройки</h2>
+            <label>Режим работы:</label>
+            <select id="mode">
+                <option value="auto">Full Auto-Pilot</option>
+                <option value="semi">Semi-Auto</option>
+                <option value="manual">Manual</option>
+            </select>
+            
+            <label>Макс. ставка (₽):</label>
+            <input type="number" id="maxStake" value="5000">
+            
+            <label>Макс. ставок в день:</label>
+            <input type="number" id="maxBets" value="50">
+        </div>
+        
+        <div class="section">
+            <h2>🛡️ Защита</h2>
+            <label>
+                <input type="checkbox" checked style="width: auto;"> Anti-Detect
+            </label>
+            <label>
+                <input type="checkbox" checked style="width: auto;"> Эмуляция мыши
+            </label>
+            <label>
+                <input type="checkbox" checked style="width: auto;"> Прогрев аккаунтов
+            </label>
+        </div>
+        
+        <div class="section">
+            <h2>💾 Сохранение</h2>
+            <button onclick="saveSettings()">💾 Сохранить настройки</button>
+        </div>
+    </div>
+    
+    <script>
+        function saveSettings() {
+            const settings = {
+                mode: document.getElementById('mode').value,
+                maxStake: document.getElementById('maxStake').value,
+                maxBets: document.getElementById('maxBets').value
+            };
+            
+            fetch('http://localhost:5000/api/settings/save', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(settings)
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ Настройки сохранены!');
+                } else {
+                    alert('❌ Ошибка сохранения');
+                }
+            })
+            .catch(e => alert('❌ Ошибка: ' + e));
+        }
+    </script>
+</body>
+</html>

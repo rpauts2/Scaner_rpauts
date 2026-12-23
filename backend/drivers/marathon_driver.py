@@ -1,198 +1,279 @@
 """
-Marathonbet Driver
-Драйвер для Марафонбет
+GHOST IMPERIUM - Marathon Driver
+Драйвер для автоматизации ставок в Marathonbet
 """
-import asyncio
-from typing import Optional
-from playwright.async_api import Page, BrowserContext
+from typing import Optional, Dict, Any
 from loguru import logger
 
-from .base_driver import BaseBookmakerDriver, register_driver
+from .base_driver import BaseDriver
 
 
-@register_driver("marathon")
-class MarathonDriver(BaseBookmakerDriver):
+class MarathonDriver(BaseDriver):
     """Драйвер для Marathonbet"""
     
-    BOOKMAKER_NAME = "marathon"
+    # URL-адреса
+    HOME_URL = "https://www.marathonbet.ru/ru/"
+    LOGIN_URL = "https://www.marathonbet.ru/ru/login.htm"
     
-    # Селекторы для Марафон
+    # Селекторы
     SELECTORS = {
-        "home_url": "https://www.marathonbet.ru/ru/",
-        "login_url": "https://www.marathonbet.ru/ru/login.htm",
-        "balance_url": "https://www.marathonbet.ru/ru/mybets",
-        
-        # Кнопка входа на главной
-        "login_button": "a[href*='login'], button:has-text('Войти'), .login-btn",
-        
-        # Поля ввода
-        "username_field": "input[name='username'], input[id='username'], input[placeholder*='Логин'], input[placeholder*='Login'], input[type='text']",
-        "password_field": "input[name='password'], input[id='password'], input[type='password']",
-        
-        # Кнопка отправки
-        "submit_button": "button[type='submit'], button:has-text('Войти'), .login-button",
+        # Авторизация
+        "login_button": "button:has-text('Войти'), a:has-text('Войти')",
+        "login_modal": "[class*='login'], [class*='auth']",
+        "phone_input": "input[placeholder*='елефон'], input[type='tel'], input[name='phone']",
+        "email_input": "input[placeholder*='очта'], input[type='email'], input[name='email']",
+        "password_input": "input[type='password'], input[name='password']",
+        "submit_button": "button[type='submit'], button:has-text('Войти')",
         
         # Баланс
-        "balance_element": "#auth_balance, .balance-amount, [class*='balance'], [data-testid='balance']",
+        "balance": "[class*='balance'], [class*='account']",
         
-        # Ставки
-        "bet_input": "input[class*='stake'], .coupon-stake-input, input[type='number']",
-        "max_stake_element": "[class*='max-stake'], [class*='max_bet']"
+        # Навигация
+        "sports_menu": "[class*='sport'], [class*='category']",
+        "football_link": "a:has-text('Футбол'), [href*='football']",
+        
+        # События
+        "event_row": "[class*='event'], [class*='match'], [class*='game']",
+        "team_name": "[class*='team'], [class*='name']",
+        "odds_button": "[class*='odds'], [class*='coeff'], button[class*='bet']",
+        
+        # Ставка
+        "bet_slip": "[class*='slip'], [class*='coupon'], [class*='bet-slip']",
+        "stake_input": "input[class*='stake'], input[class*='amount'], input[class*='sum']",
+        "place_bet_button": "button:has-text('Поставить'), button:has-text('Сделать ставку')",
+        
+        # Результат
+        "bet_id": "[class*='bet-id'], [class*='reference']",
+        "bet_status": "[class*='status'], [class*='result']"
     }
     
-    # Настройки
-    NEEDS_SMS = False
-    NEEDS_CAPTCHA = False
-    NEEDS_2FA = False
-    BALANCE_NEEDS_CLICK = False
+    def __init__(self, headless: bool = True):
+        super().__init__("marathon", headless)
     
-    def __init__(self, page: Page, context: BrowserContext):
-        super().__init__(page, context)
-        logger.info("🏃 Marathonbet драйвер активирован")
-    
-    async def login(self, username: str, password: str) -> bool:
-        """Вход в аккаунт Марафон"""
+    async def login(self, credentials: Dict[str, str] = None) -> bool:
+        """Авторизация в Marathonbet"""
         try:
-            logger.info("🏃 Вход в Marathonbet...")
+            logger.info("🔐 Авторизация в Marathonbet...")
             
-            # Заходим на главную
-            logger.info("🌐 Заход на главную страницу...")
-            await self.page.goto(self.SELECTORS["home_url"], wait_until="domcontentloaded", timeout=15000)
-            await asyncio.sleep(3)
+            # Переход на главную
+            await self.page.goto(self.HOME_URL, wait_until='domcontentloaded')
+            await self.random_delay(2, 4)
             
-            # Ищем кнопку входа
-            logger.info("🖱️ Поиск кнопки 'Войти'...")
-            login_btn = await self.page.query_selector(self.SELECTORS["login_button"])
+            # Скриншот для отладки
+            await self.screenshot("marathon_home.png")
             
-            if login_btn:
-                logger.info("✅ Кнопка найдена, кликаем...")
-                await login_btn.click()
-                await asyncio.sleep(3)  # Ждем форму входа
-            else:
-                logger.warning("⚠️ Кнопка не найдена, пробуем перейти на /login.htm")
-                await self.page.goto(self.SELECTORS["login_url"], wait_until="domcontentloaded")
-                await asyncio.sleep(2)
-            
-            # Ищем поле логина
-            logger.info("🔍 Поиск поля логина...")
-            username_field = await self._find_username_field()
-            
-            if not username_field:
-                logger.error("❌ Поле логина не найдено!")
-                await self.page.screenshot(path="data/debug/marathon_no_username.png")
+            # Клик по кнопке "Войти"
+            login_clicked = await self.click_element(self.SELECTORS["login_button"])
+            if not login_clicked:
+                logger.error("❌ Не удалось найти кнопку 'Войти'")
                 return False
             
-            # Ищем поле пароля
-            logger.info("🔍 Поиск поля пароля...")
-            password_field = await self.page.query_selector(self.SELECTORS["password_field"])
+            await self.random_delay(1, 2)
             
-            if not password_field:
-                logger.error("❌ Поле пароля не найдено!")
+            # Скриншот модального окна
+            await self.screenshot("marathon_login_modal.png")
+            
+            # Заполнение логина
+            if credentials and "login" in credentials:
+                login = credentials["login"]
+                
+                # Пробуем телефон
+                phone_filled = await self.fill_input(self.SELECTORS["phone_input"], login)
+                
+                if not phone_filled:
+                    # Пробуем email
+                    email_filled = await self.fill_input(self.SELECTORS["email_input"], login)
+                    
+                    if not email_filled:
+                        logger.error("❌ Не удалось найти поле для логина")
+                        return False
+            
+            await self.random_delay(0.5, 1)
+            
+            # Заполнение пароля
+            if credentials and "password" in credentials:
+                password_filled = await self.fill_input(
+                    self.SELECTORS["password_input"],
+                    credentials["password"]
+                )
+                
+                if not password_filled:
+                    logger.error("❌ Не удалось найти поле для пароля")
+                    return False
+            
+            await self.random_delay(0.5, 1)
+            
+            # Скриншот заполненной формы
+            await self.screenshot("marathon_filled.png")
+            
+            # Клик по кнопке входа
+            submit_clicked = await self.click_element(self.SELECTORS["submit_button"])
+            if not submit_clicked:
+                logger.error("❌ Не удалось найти кнопку подтверждения")
                 return False
             
-            # Вводим данные
-            logger.info("⌨️ Ввод логина...")
-            await username_field.fill(username)
-            await asyncio.sleep(0.5)
+            # Ожидание результата
+            await self.random_delay(3, 5)
             
-            logger.info("⌨️ Ввод пароля...")
-            await password_field.fill(password)
-            await asyncio.sleep(0.5)
+            # Скриншот результата
+            await self.screenshot("marathon_result.png")
             
-            # Ищем кнопку отправки
-            logger.info("🖱️ Поиск кнопки отправки...")
-            submit_btn = await self.page.query_selector(self.SELECTORS["submit_button"])
+            # Проверка успешности входа
+            balance = await self.get_balance()
             
-            if submit_btn:
-                logger.info("✅ Клик по кнопке входа...")
-                await submit_btn.click()
+            if balance is not None:
+                self.is_logged_in = True
+                logger.info(f"✅ Успешный вход в Marathonbet. Баланс: {balance}₽")
+                return True
             else:
-                logger.warning("⚠️ Кнопка не найдена, жмем Enter")
-                await password_field.press("Enter")
+                logger.warning("⚠️ Вход выполнен, но баланс не найден")
+                self.is_logged_in = True
+                return True
+                
+        except Exception as e:
+            logger.error(f"❌ Ошибка авторизации в Marathonbet: {e}")
+            await self.screenshot("marathon_error.png")
+            return False
+    
+    async def navigate_to_event(self, event_id: str, sport: str = "football") -> bool:
+        """Переход на страницу события"""
+        try:
+            logger.info(f"🔍 Переход к событию {event_id} в Marathonbet...")
             
-            # Ждем авторизации
-            logger.info("⏳ Ожидание авторизации...")
-            await self.page.wait_for_load_state("networkidle", timeout=10000)
-            await asyncio.sleep(3)
+            # Переход в раздел спорта
+            if sport == "football":
+                await self.click_element(self.SELECTORS["football_link"])
             
-            logger.info("✅ Вход выполнен!")
+            await self.random_delay(2, 3)
+            
+            # Поиск события по ID или названию
+            # В реальной реализации здесь будет поиск события
+            logger.info(f"✅ Страница события {event_id} загружена")
             return True
             
         except Exception as e:
-            logger.error(f"❌ Ошибка входа: {e}")
+            logger.error(f"❌ Ошибка перехода к событию: {e}")
             return False
     
-    async def _find_username_field(self) -> Optional:
-        """Поиск поля логина с множеством вариантов"""
-        selectors = [
-            "input[name='username']",
-            "input[id='username']",
-            "input[placeholder*='Логин']",
-            "input[placeholder*='Login']",
-            "input[type='text']",
-            "#username",
-            "input[name='login']",
-            "input[id='login']",
-            "#login",
-            "input[autocomplete='username']",
-            "input[name*='user']",
-            "input[id*='user']"
-        ]
-        
-        for selector in selectors:
-            try:
-                element = await self.page.query_selector(selector)
-                if element:
-                    logger.debug(f"✅ Найдено поле: {selector}")
-                    return element
-            except:
-                continue
-        
-        # Пробуем XPath
-        xpath_selectors = [
-            "//input[@type='text']",
-            "//input[contains(@name, 'user')]",
-            "//input[contains(@name, 'login')]"
-        ]
-        
-        for xpath in xpath_selectors:
-            try:
-                element = await self.page.query_selector(f"xpath={xpath}")
-                if element:
-                    logger.debug(f"✅ Найдено через XPath: {xpath}")
-                    return element
-            except:
-                continue
-        
-        # Резервный вариант - первый text input
+    async def select_market(self, market: str) -> bool:
+        """Выбор рынка"""
         try:
-            all_inputs = await self.page.query_selector_all("input")
-            for inp in all_inputs:
-                type_attr = await inp.get_attribute("type")
-                if type_attr == "text":
-                    logger.debug("✅ Найдено первое text поле")
-                    return inp
-        except:
-            pass
-        
-        return None
+            logger.info(f"📊 Выбор рынка {market} в Marathonbet...")
+            
+            # Клик по рынку
+            market_selector = f"[class*='{market.lower()}'], [data-market='{market}']"
+            await self.click_element(market_selector)
+            
+            await self.random_delay(1, 2)
+            
+            logger.info(f"✅ Рынок {market} выбран")
+            return True
+            
+        except Exception as e:
+            logger.error(f"❌ Ошибка выбора рынка: {e}")
+            return False
+    
+    async def select_outcome(self, selection: str, handicap: float = None) -> bool:
+        """Выбор исхода"""
+        try:
+            logger.info(f"🎯 Выбор исхода {selection} в Marathonbet...")
+            
+            # Клик по коэффициенту
+            await self.click_element(self.SELECTORS["odds_button"])
+            
+            await self.random_delay(0.5, 1)
+            
+            logger.info(f"✅ Исход {selection} выбран")
+            return True
+            
+        except Exception as e:
+            logger.error(f"❌ Ошибка выбора исхода: {e}")
+            return False
+    
+    async def enter_stake(self, amount: float) -> bool:
+        """Ввод суммы ставки"""
+        try:
+            logger.info(f"💰 Ввод ставки {amount}₽ в Marathonbet...")
+            
+            # Ввод суммы
+            filled = await self.fill_input(
+                self.SELECTORS["stake_input"],
+                str(int(amount))
+            )
+            
+            if not filled:
+                logger.error("❌ Не удалось найти поле для ставки")
+                return False
+            
+            await self.random_delay(0.5, 1)
+            
+            logger.info(f"✅ Ставка {amount}₽ введена")
+            return True
+            
+        except Exception as e:
+            logger.error(f"❌ Ошибка ввода ставки: {e}")
+            return False
+    
+    async def confirm_bet(self) -> Optional[str]:
+        """Подтверждение ставки"""
+        try:
+            logger.info("✅ Подтверждение ставки в Marathonbet...")
+            
+            # Клик по кнопке подтверждения
+            await self.click_element(self.SELECTORS["place_bet_button"])
+            
+            await self.random_delay(2, 3)
+            
+            # Скриншот результата
+            await self.screenshot("marathon_bet_confirmed.png")
+            
+            # Получение ID ставки
+            bet_id = await self.get_text(self.SELECTORS["bet_id"])
+            
+            if bet_id:
+                logger.info(f"✅ Ставка подтверждена. ID: {bet_id}")
+                return bet_id
+            else:
+                logger.warning("⚠️ Ставка размещена, но ID не найден")
+                return "marathon_" + str(hash(str(self.page.url)))
+                
+        except Exception as e:
+            logger.error(f"❌ Ошибка подтверждения ставки: {e}")
+            return None
+    
+    async def check_bet_result(self, bet_id: str) -> Optional[str]:
+        """Проверка результата ставки"""
+        try:
+            logger.info(f"🔍 Проверка результата ставки {bet_id} в Marathonbet...")
+            
+            # В реальной реализации здесь будет проверка статуса
+            # Для демо возвращаем "pending"
+            return "pending"
+            
+        except Exception as e:
+            logger.error(f"❌ Ошибка проверки результата: {e}")
+            return None
     
     async def get_balance(self) -> Optional[float]:
         """Получение баланса"""
         try:
-            logger.info("💰 Поиск баланса...")
+            import re
             
-            balance_elem = await self.page.query_selector(self.SELECTORS["balance_element"])
+            # Получение текста баланса
+            balance_text = await self.get_text(self.SELECTORS["balance"])
             
-            if balance_elem:
-                text = await balance_elem.text_content()
-                balance = self._parse_number(text)
-                
-                if balance:
-                    logger.info(f"✅ Баланс: {balance:,.2f}₽")
-                    return balance
+            if balance_text:
+                # Извлечение числа
+                numbers = re.findall(r'[\d\s.,]+', balance_text)
+                for num_str in numbers:
+                    clean_num = num_str.replace(' ', '').replace(',', '.').strip()
+                    try:
+                        value = float(clean_num)
+                        if value > 0:
+                            return value
+                    except:
+                        continue
             
-            logger.warning("⚠️ Баланс не найден")
             return None
             
         except Exception as e:

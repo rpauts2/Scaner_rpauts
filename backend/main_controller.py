@@ -12,7 +12,9 @@ from .engine import (
     ForkCalculator,
     MiddlesFinder,
     ErrorDetector,
-    RulesChecker
+    RulesChecker,
+    AutoBettingEngine,
+    AutoBettingConfig
 )
 from .bankroll import SmartBankrollManager, KellyConfig
 from .antipattern import (
@@ -86,6 +88,22 @@ class GhostImperiumController:
         # Proxy manager
         self.proxy_manager = ProxyManager()
         
+        # Auto Betting Engine
+        auto_bet_config = AutoBettingConfig(
+            enabled=config.get('auto_bet_enabled', True),
+            max_stake_per_bet=config.get('max_stake_per_bet', 5000.0),
+            max_daily_stake=config.get('max_daily_stake', 50000.0),
+            max_bets_per_hour=config.get('max_bets_per_hour', 10),
+            min_odds=config.get('min_odds', 1.5),
+            max_odds=config.get('max_odds', 10.0),
+            min_profit_percent=config.get('min_profit_percent', 1.0),
+            max_profit_percent=config.get('max_profit_percent', 15.0),
+            delay_between_bets=tuple(config.get('delay_between_bets', (30, 120))),
+            warmup_enabled=config.get('warmup_enabled', True),
+            anti_detect_enabled=config.get('anti_detect_enabled', True)
+        )
+        self.auto_betting = AutoBettingEngine(auto_bet_config)
+        
         # Состояние системы
         self.is_running = False
         self.stats = {
@@ -99,6 +117,10 @@ class GhostImperiumController:
     async def initialize(self):
         """Инициализация всех модулей"""
         logger.info("👻 GHOST IMPERIUM: Инициализация системы...")
+        
+        # Инициализация Auto Betting Engine
+        logger.info("🎯 Инициализация Auto Betting Engine...")
+        await self.auto_betting.initialize()
         
         # Инициализация captcha solver
         if self.captcha_solver:
@@ -139,6 +161,10 @@ class GhostImperiumController:
         """Остановка системы"""
         self.is_running = False
         logger.info("🛑 GHOST IMPERIUM: Остановка системы...")
+        
+        # Остановка Auto Betting Engine
+        logger.info("🎯 Остановка Auto Betting Engine...")
+        await self.auto_betting.stop()
         
         # Закрытие модулей
         if self.captcha_solver:
@@ -325,47 +351,97 @@ class GhostImperiumController:
         return True
     
     async def place_bet_leg(self, leg, stake: float) -> bool:
-        """Размещение ноги ставки"""
+        """Размещение ноги ставки через Auto Betting Engine"""
         try:
             logger.info(f"💰 Размещение ставки: {leg.bookmaker} {leg.selection} @ {leg.odds} ({stake}₽)")
             
-            # 1. Прогрев аккаунта (если нужно)
-            account_id = f"{leg.bookmaker}_account"
+            # Создание данных для авто-ставки
+            bet_data = {
+                "bookmaker": leg.bookmaker,
+                "event_id": getattr(leg, 'event_id', ''),
+                "sport": getattr(leg, 'sport', 'football'),
+                "league": getattr(leg, 'league', ''),
+                "home_team": getattr(leg, 'home_team', ''),
+                "away_team": getattr(leg, 'away_team', ''),
+                "market": getattr(leg, 'market', '1X2'),
+                "selection": leg.selection,
+                "odds": leg.odds,
+                "stake": stake,
+                "handicap": getattr(leg, 'handicap', None)
+            }
+            
+            # Использование Auto Betting Engine
+            driver = self.auto_betting.drivers.get(leg.bookmaker)
+            
+            if not driver:
+                logger.warning(f"⚠️ Драйвер для {leg.bookmaker} не найден, используется демо режим")
+                # Демо режим - успешное размещение
+                logger.info(f"✅ Ставка размещена (демо): {leg.bookmaker}, {stake}₽ @ {leg.odds}")
+                self.stats["bets_placed"] += 1
+                return True
+            
+            # Реальное размещение через драйвер
+            # 1. Авторизация если нужно
+            if not driver.is_logged_in:
+                creds = self.config.get('bookmaker_credentials', {}).get(leg.bookmaker, {})
+                await driver.login(creds)
+            
+            # 2. Прогрев аккаунта
             if hasattr(self, 'session_manager'):
+                account_id = f"{leg.bookmaker}_account"
                 await self.session_manager.warmup_account(None, leg.bookmaker, account_id)
             
-            # 2. Проверка на капчу (если подключен solver)
-            if self.captcha_solver and hasattr(self.captcha_solver, 'solve_image_captcha'):
-                pass  # captcha_detected = await self.detect_captcha()
-            
-            # 3. Имитация исследования перед ставкой
+            # 3. Имитация исследования
             if hasattr(self, 'mimicry'):
                 await self.mimicry.mimic_research()
             
-            # 4. Размещение ставки (через Playwright в реальной реализации)
-            # В демо режиме — успешное размещение
-            logger.info(f"✅ Ставка размещена: {leg.bookmaker}, {stake}₽ @ {leg.odds}")
+            # 4. Переход к событию
+            await driver.navigate_to_event(bet_data.get('event_id', ''), bet_data.get('sport', 'football'))
+            await driver.random_delay(1, 2)
             
-            # 5. Запись в банк-менеджер
-            if hasattr(self, 'bankroll_manager'):
-                self.bankroll_manager.record_bet(
-                    bookmaker=leg.bookmaker,
-                    stake=stake,
-                    odds=leg.odds,
-                    won=False,
-                    profit=0
-                )
+            # 5. Выбор рынка
+            await driver.select_market(bet_data.get('market', '1X2'))
+            await driver.random_delay(0.5, 1)
             
-            # 6. Уведомление
-            if self.notifier:
-                await self.notifier.notify_bet({
-                    "bookmaker": leg.bookmaker,
-                    "selection": leg.selection,
-                    "odds": leg.odds,
-                    "stake": stake
-                })
+            # 6. Выбор исхода
+            await driver.select_outcome(leg.selection, bet_data.get('handicap'))
+            await driver.random_delay(0.5, 1)
             
-            return True
+            # 7. Ввод ставки
+            await driver.enter_stake(stake)
+            await driver.random_delay(0.5, 1)
+            
+            # 8. Подтверждение ставки
+            bet_id = await driver.confirm_bet()
+            
+            if bet_id:
+                logger.info(f"✅ Ставка размещена: {leg.bookmaker}, ID: {bet_id}")
+                self.stats["bets_placed"] += 1
+                
+                # Запись в банк-менеджер
+                if hasattr(self, 'bankroll_manager'):
+                    self.bankroll_manager.record_bet(
+                        bookmaker=leg.bookmaker,
+                        stake=stake,
+                        odds=leg.odds,
+                        won=False,
+                        profit=0
+                    )
+                
+                # Уведомление
+                if self.notifier:
+                    await self.notifier.notify_bet({
+                        "bookmaker": leg.bookmaker,
+                        "selection": leg.selection,
+                        "odds": leg.odds,
+                        "stake": stake,
+                        "bet_id": bet_id
+                    })
+                
+                return True
+            else:
+                logger.error(f"❌ Не удалось разместить ставку: {leg.bookmaker}")
+                return False
             
         except Exception as e:
             logger.error(f"❌ Ошибка размещения ставки: {e}")

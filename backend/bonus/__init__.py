@@ -1,64 +1,39 @@
 """
-Bonus Module
+GHOST IMPERIUM - Bonus System Module
+Оптимизированная система бонусов v5.0
 """
-from .bonus_hunter import (
-    Bonus,
-    BonusStrategy,
+
+from .optimized_bonus_system import (
+    bonus_db,
+    bonus_optimizer,
+    session_manager,
     BonusDatabase,
-    BonusHunter,
-    BonusModeController,
-    bonus_mode_controller
-)
-from .bonus_hunt_2 import (
-    BonusHuntStatus,
-    BookmakerRequirement,
-    BonusHuntSession,
-    BonusHuntPlanner,
-    BonusHuntBalancer,
-    BonusHuntAutoController,
-    bonus_hunt_controller
-)
-from .bonus_hunt_3 import (
-    BookmakerMaxBonus,
-    OptimizedPlan,
-    BonusMaxOptimizer,
-    BonusHuntSession3,
-    BonusHunt3Manager,
-    bonus_hunt_3_manager
-)
-from .wagering_engine import (
+    BonusOptimizer,
+    BonusSessionManager,
+    WageringEngine,
+    BonusType,
     BetType,
-    WageringConditions,
-    WageringConditionsDatabase,
-    WageringCalculator,
-    WageringSimulator,
-    conditions_db
+    WageringStatus,
+    BookmakerBonus,
+    BonusSession
 )
 
+from .bonus_api import bonus_bp, register_bonus_api
+
+__version__ = "5.0.0"
 __all__ = [
-    "Bonus",
-    "BonusStrategy",
+    "bonus_db",
+    "bonus_optimizer", 
+    "session_manager",
     "BonusDatabase",
-    "BonusHunter",
-    "BonusModeController",
-    "bonus_mode_controller",
-    "BonusHuntStatus",
-    "BookmakerRequirement",
-    "BonusHuntSession",
-    "BonusHuntPlanner",
-    "BonusHuntBalancer",
-    "BonusHuntAutoController",
-    "bonus_hunt_controller",
-    "BookmakerMaxBonus",
-    "OptimizedPlan",
-    "BonusMaxOptimizer",
-    "BonusHuntSession3",
-    "BonusHunt3Manager",
-    "bonus_hunt_3_manager",
-    "BetType",
-    "WageringConditions",
-    "WageringConditionsDatabase",
-    "WageringCalculator",
-    "WageringSimulator",
-    "conditions_db"
+    "BonusOptimizer",
+    "BonusSessionManager",
+    "WageringEngine",
+    "BonusType",
+    "BetType", 
+    "WageringStatus",
+    "BookmakerBonus",
+    "BonusSession",
+    "bonus_bp",
+    "register_bonus_api"
 ]

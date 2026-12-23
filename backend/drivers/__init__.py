@@ -1,14 +1,18 @@
 """
-Drivers Module
-Драйверы для всех букмекеров
+GHOST IMPERIUM - Bookmaker Drivers
+Драйверы для автоматизации ставок в букмекерских конторах
 """
-from .base_driver import BaseBookmakerDriver, register_driver, get_driver, DRIVER_REGISTRY
-from .marathon_smart_driver import MarathonSmartDriver
+
+from .base_driver import BaseDriver
+from .marathon_driver import MarathonDriver
+from .pinnacle_driver import PinnacleDriver
+from .fonbet_driver import FonbetDriver
+from .olimp_driver import OlimpDriver
 
 __all__ = [
-    "BaseBookmakerDriver",
-    "register_driver",
-    "get_driver",
-    "DRIVER_REGISTRY",
-    "MarathonSmartDriver"
+    "BaseDriver",
+    "MarathonDriver",
+    "PinnacleDriver",
+    "FonbetDriver",
+    "OlimpDriver"
 ]

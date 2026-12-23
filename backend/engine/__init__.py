@@ -12,6 +12,15 @@ from .express_pro import (
     HedgeCalculation,
     express_pro_finder
 )
+from .auto_betting import (
+    AutoBettingEngine,
+    AutoBettingConfig,
+    BetStatus,
+    BetType,
+    BetLeg,
+    BetSlip,
+    auto_betting_engine
+)
 
 __all__ = [
     "ForkCalculator",
@@ -24,5 +33,12 @@ __all__ = [
     "ExpressChain",
     "ChainEvent",
     "HedgeCalculation",
-    "express_pro_finder"
+    "express_pro_finder",
+    "AutoBettingEngine",
+    "AutoBettingConfig",
+    "BetStatus",
+    "BetType",
+    "BetLeg",
+    "BetSlip",
+    "auto_betting_engine"
 ]

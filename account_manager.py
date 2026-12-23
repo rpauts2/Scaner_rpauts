@@ -775,6 +775,8 @@ class AuthManager:
 
 # ============= UI INTEGRATION =============
 
+import customtkinter as ctk
+
 class AccountUI:
     """UI для управления аккаунтами (для интеграции в premium_ui.py)"""
     
@@ -1012,6 +1014,34 @@ class AccountUI:
         
         # Закрываем через 3 секунды
         notification.after(3000, notification.destroy)
+
+
+# ============= MAIN APPLICATION =============
+
+class AccountManager:
+    """Главное приложение для управления аккаунтами"""
+    
+    def __init__(self):
+        self.db = AccountDatabase()
+        self.auth = AuthManager(self.db)
+    
+    def run(self):
+        """Запуск приложения"""
+        import customtkinter as ctk
+        
+        # Создаём главное окно
+        root = ctk.CTk()
+        root.title("👻 GHOST IMPERIUM PRO - Account Manager")
+        root.geometry("1200x800")
+        root.configure(fg_color='#0a0a0f')
+        
+        # Создаём UI
+        ui = AccountUI(root, self.auth)
+        accounts_panel = ui.create_accounts_panel()
+        accounts_panel.pack(fill='both', expand=True, padx=20, pady=20)
+        
+        # Запускаем
+        root.mainloop()
 
 
 # ============= USAGE EXAMPLE =============

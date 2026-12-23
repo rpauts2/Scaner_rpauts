@@ -79,7 +79,7 @@ def create_dashboard_panel(parent):
     return frame
 
 
-class App(ctk.CTk):
+class SimpleUI(ctk.CTk):
     def __init__(self):
         super().__init__()
         
@@ -90,6 +90,10 @@ class App(ctk.CTk):
         
         # Создаём интерфейс
         self._create_ui()
+    
+    def run(self):
+        """Запуск приложения"""
+        self.mainloop()
     
     def _create_ui(self):
         """Создание интерфейса"""
@@ -189,5 +193,5 @@ class App(ctk.CTk):
 
 
 if __name__ == "__main__":
-    app = App()
+    app = SimpleUI()
     app.mainloop()

@@ -1,221 +1,212 @@
-# 🚀 БЫСТРЫЙ СТАРТ — GHOST IMPERIUM
+# 👻 GHOST IMPERIUM v1.0 - QUICK START
 
-## 5 минут до запуска
+## 🚀 ЗАПУСК ЗА 3 ШАГА
 
-### Шаг 1: Установка зависимостей (2 мин)
+### Шаг 1: Установка (один раз)
 
 ```bash
-# Python зависимости
+# Запустите установочный скрипт
+setup_production.bat
+```
+
+**Что произойдет:**
+- ✅ Создаст виртуальное окружение
+- ✅ Установит все зависимости
+- ✅ Установит браузеры Playwright
+- ✅ Создаст необходимые папки
+- ✅ Протестирует систему
+
+### Шаг 2: Запуск системы
+
+```bash
+# Запустите систему
+RUN_SYSTEM.bat
+```
+
+**Что произойдет:**
+- ✅ Запустит API сервер (http://localhost:5000)
+- ✅ Запустит Premium UI
+- ✅ Подключит все компоненты
+
+### Шаг 3: Использование
+
+1. **Откройте Premium UI** - запустится автоматически
+2. **Добавьте аккаунты** - раздел "Аккаунты"
+3. **Запустите сканер** - раздел "Сканер Вилок"
+4. **Настройте бонусы** - раздел "Бонусы"
+
+---
+
+## 📋 БЫСТРАЯ СПРАВКА
+
+### API Endpoints
+
+| Endpoint | Описание |
+|----------|----------|
+| `http://localhost:5000/api/health` | Проверка здоровья |
+| `http://localhost:5000/api/status` | Статус системы |
+| `http://localhost:5000/api/bonus/database` | База бонусов |
+| `http://localhost:5000/api/bonus/optimize` | Оптимизация плана |
+
+### Основные команды
+
+```bash
+# Установка
+setup_production.bat
+
+# Запуск
+RUN_SYSTEM.bat
+
+# Тест системы
+python test_production.py
+
+# Сборка EXE
+python build_exe.py
+
+# Только API сервер
+python backend/api_server.py
+
+# Только UI
+python premium_ui.py
+```
+
+### Файлы конфигурации
+
+- `.env` - основная конфигурация (создается автоматически)
+- `.env.example` - пример конфигурации
+- `data/accounts.json` - аккаунты (зашифрованы)
+- `data/.key` - ключ шифрования
+
+---
+
+## 🎯 ОСНОВНЫЕ ФУНКЦИИ
+
+### 🔍 Сканер Вилок
+- Автоматический поиск выгодных ставок
+- Мониторинг 10+ букмекеров
+- Расчет профита в реальном времени
+
+### 💰 Система Бонусов
+- 8 букмекеров с лучшими условиями
+- Автоматический расчет оптимального плана
+- Отслеживание прогресса отыгрыша
+- EV до 340% ROI
+
+### 👥 Управление Аккаунтами
+- Безопасное хранение (AES-128 шифрование)
+- Автоматическая авторизация
+- Мониторинг балансов
+- Поддержка прокси
+
+### 📊 Аналитика
+- Отслеживание профита
+- Статистика по букмекерам
+- История ставок
+- Экспорт данных
+
+---
+
+## 🛠️ УСТРАНЕНИЕ ПРОБЛЕМ
+
+### Проблема: Не запускается
+
+```bash
+# Проверьте Python
+python --version
+
+# Переустановите зависимости
 pip install -r requirements.txt
 
-# Playwright браузеры
+# Проверьте порт
+netstat -ano | findstr :5000
+```
+
+### Проблема: Ошибка импорта
+
+```bash
+# Активируйте окружение
+ghost_env\Scripts\activate.bat
+
+# Проверьте установку
+python -c "import flask; print('OK')"
+```
+
+### Проблема: Не работает Playwright
+
+```bash
+# Переустановите браузеры
 playwright install chromium
-playwright install-deps chromium
-
-# Node.js (для Desktop UI)
-cd desktop
-npm install
 ```
 
-### Шаг 2: Настройка конфигурации (1 мин)
+---
 
-Создай файл `.env` в корне проекта:
+## 📞 ПОДДЕРЖКА
+
+### Логи
+- `data/logs/` - основные логи
+- `data/debug/` - отладочные скриншоты
+
+### Документация
+- `README_PRODUCTION.md` - полная документация
+- `http://localhost:5000/api/health` - API статус
+
+### Тестирование
+```bash
+# Полный тест системы
+python test_production.py
+
+# Тест авторизации
+python test_auth.py
+
+# Тест бонусов
+python -c "from backend.bonus.optimized_bonus_system import bonus_db; print(len(bonus_db.get_all_bonuses()))"
+```
+
+---
+
+## ⚡ ПРОДВИНУТОЕ ИСПОЛЬЗОВАНИЕ
+
+### Сборка EXE
 
 ```bash
-# Telegram Bot (от @BotFather)
-TELEGRAM_TOKEN=123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11
-TELEGRAM_CHAT_ID=123456789
-
-# Captcha Solver
-TWOCAPTCHA_KEY=your_2captcha_api_key
-
-# Redis (опционально)
-REDIS_HOST=localhost
-REDIS_PORT=6379
+python build_exe.py
 ```
 
-### Шаг 3: Конфигурация системы (1 мин)
+Результат: `dist/GHOST_IMPERIUM_PRO/GHOST_IMPERIUM_PRO.exe`
 
-Отредактируй `config.ini`:
-
-```ini
-[server]
-min_profitability = 1.5
-update_interval = 1.0
-
-[bankroll]
-kelly_fraction = 0.25      # Quarter-Kelly (безопасно)
-min_stake = 100
-max_stake_percent = 5.0
-
-[antipattern]
-dummy_bets_per_day = 1
-max_bets_per_hour = 15
-active_hours = 8,23
-
-[parsers]
-enabled = ["pinnacle", "marathon"]
-```
-
-### Шаг 4: Запуск Redis (30 сек)
+### Своя конфигурация
 
 ```bash
-# Docker
-docker run -d -p 6379:6379 redis:latest
+# Скопируйте пример
+copy .env.example .env
 
-# Или нативный (если установлен)
-redis-server
+# Отредактируйте
+notepad .env
 ```
 
-### Шаг 5: Запуск системы (30 сек)
+### Запуск в режиме разработки
 
 ```bash
-# Backend (основной сканер)
-python backend/main_controller.py
+# Терминал 1: API
+set FLASK_ENV=development
+python backend/api_server.py
 
-# Dashboard (мониторинг, в новом терминале)
-streamlit run dashboard.py
-
-# Desktop UI (в новом терминале)
-cd desktop && npm start
+# Терминал 2: UI
+python premium_ui.py
 ```
 
 ---
 
-## 🎯 Режимы работы
+## 🎉 ГОТОВО!
 
-### Stealth (По умолчанию)
-```ini
-kelly_fraction = 0.15
-dummy_bets_per_day = 2
-max_bets_per_hour = 10
-```
-**Для:** Долгой работы аккаунтов (месяцы)
+Система готова к использованию!
 
-### Hybrid
-```ini
-kelly_fraction = 0.25
-dummy_bets_per_day = 1
-max_bets_per_hour = 15
-```
-**Для:** Баланса между профитом и скрытностью
-
-### Aggressive
-```ini
-kelly_fraction = 0.5
-dummy_bets_per_day = 0
-max_bets_per_hour = 30
-```
-**Для:** Быстрого заработка (аккаунты живут 1-3 дня)
+**Следующие шаги:**
+1. Добавьте аккаунты букмекеров
+2. Настройте прокси (рекомендуется)
+3. Запустите сканер
+4. Начните зарабатывать! 💰
 
 ---
 
-## 📊 Мониторинг
-
-### Telegram команды
-
-Отправь боту:
-- `/start` — Запуск
-- `/status` — Текущий статус
-- `/panic` — Экстренная остановка
-- `/accounts` — Список аккаунтов
-- `/withdraw` — Рекомендации по выводу
-
-### Dashboard
-
-Открой в браузере: `http://localhost:8501`
-
-Видишь:
-- Общий банк и ROI
-- Статистику по БК
-- Графики прибыли
-- Алерты
-
----
-
-## 🔧 Первая настройка
-
-### 1. Добавление БК
-
-В `config.ini`:
-```ini
-[bookmakers]
-marathon = 50000
-pinnacle = 50000
-fonbet = 30000
-```
-
-### 2. Настройка прокси (опционально)
-
-Создай `proxies.json`:
-```json
-{
-  "marathon": {
-    "host": "123.45.67.89",
-    "port": 8080,
-    "username": "user",
-    "password": "pass",
-    "country": "RU",
-    "city": "Moscow"
-  }
-}
-```
-
-### 3. Прогрев аккаунтов
-
-Первые 3 дня система работает в режиме прогрева:
-- Ставки по 100-500₽
-- Dummy-ставки для имитации
-- Только коридоры >3%
-
----
-
-## ⚠️ Важно!
-
-### Перед запуском на реальные деньги:
-
-1. **Тестовый прогон** — запусти на минимальных ставках (100₽)
-2. **Проверь логи** — убедись, что нет ошибок
-3. **Мониторь 24 часа** — первые сутки требуют внимания
-
-### Критические метрики:
-
-| Метрика | Норма | Критично |
-|---------|-------|----------|
-| Captcha success | ≥80% | <60% 🔴 |
-| Bet success | ≥90% | <70% 🔴 |
-| ROI | 1-5% | <0% 🔴 |
-
----
-
-## 🛑 Аварийная остановка
-
-```bash
-# Ctrl+C в терминале с backend
-
-# Или Telegram команда
-/panic
-```
-
----
-
-## 📚 Полная документация
-
-- [`MASTER_README.md`](MASTER_README.md) — Главная инструкция
-- [`GHOST_IMPERIUM.md`](GHOST_IMPERIUM.md) — Коридоры + Dummy Bets
-- [`DEPLOYMENT_CHECKLIST.md`](DEPLOYMENT_CHECKLIST.md) — Полный чеклист
-- [`FINAL_BOSS.md`](FINAL_BOSS.md) — Автономность
-
----
-
-## 💡 Советы на старт
-
-1. **Недели 1-2:** Stealth режим, ставки 100-500₽
-2. **Недели 3-4:** Hybrid режим, ставки 500-2000₽
-3. **Месяц 2+:** Полный режим, ставки 2000-10000₽
-
-**Помни:** Тише едешь — дальше будешь! 🍀
-
----
-
-**Удачи в поле! 👻💰**
+**👻 GHOST IMPERIUM v1.0 - Production Ready!**

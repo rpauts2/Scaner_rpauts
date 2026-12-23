@@ -1,55 +1,206 @@
 """
-Base Driver Interface
-Базовый интерфейс для всех драйверов БК
+GHOST IMPERIUM - Base Driver
+Базовый класс для всех драйверов букмекеров
 """
 from abc import ABC, abstractmethod
-from typing import Dict, Any, Optional, List
-from playwright.async_api import Page, BrowserContext
+from typing import Optional, Dict, Any
+from datetime import datetime
 from loguru import logger
 
+try:
+    from playwright.async_api import async_playwright, Browser, Page, BrowserContext
+    HAS_PLAYWRIGHT = True
+except ImportError:
+    HAS_PLAYWRIGHT = False
+    logger.warning("Playwright не установлен. Драйверы работать не будут.")
 
-class BaseBookmakerDriver(ABC):
-    """Базовый класс для всех драйверов букмекеров"""
+
+class BaseDriver(ABC):
+    """
+    Базовый класс драйвера букмекера
+    Все драйверы наследуются от этого класса
+    """
     
-    # Название БК
-    BOOKMAKER_NAME: str = "base"
-    
-    # Селекторы (переопределяются в наследниках)
-    SELECTORS: Dict[str, str] = {
-        "login_url": "",
-        "home_url": "",
-        "balance_url": "",
-        "login_button": "",
-        "username_field": "",
-        "password_field": "",
-        "submit_button": "",
-        "balance_element": "",
-        "bet_input": "",
-        "max_stake_element": ""
-    }
-    
-    # Настройки
-    NEEDS_SMS: bool = False
-    NEEDS_CAPTCHA: bool = False
-    NEEDS_2FA: bool = False
-    BALANCE_NEEDS_CLICK: bool = False
-    
-    def __init__(self, page: Page, context: BrowserContext):
-        self.page = page
-        self.context = context
-        logger.info(f"🚀 {self.BOOKMAKER_NAME} драйвер инициализирован")
-    
-    @abstractmethod
-    async def login(self, username: str, password: str) -> bool:
+    def __init__(self, bookmaker: str, headless: bool = True):
         """
-        Вход в аккаунт
+        Инициализация драйвера
         
         Args:
-            username: Логин
-            password: Пароль
+            bookmaker: Название букмекера
+            headless: Запуск в headless режиме
+        """
+        self.bookmaker = bookmaker
+        self.headless = headless
+        
+        # Playwright объекты
+        self.playwright = None
+        self.browser: Optional[Browser] = None
+        self.context: Optional[BrowserContext] = None
+        self.page: Optional[Page] = None
+        
+        # Состояние
+        self.is_initialized = False
+        self.is_logged_in = False
+        self.last_activity = datetime.utcnow()
+        
+        # Конфигурация
+        self.config = {
+            "viewport": {"width": 1920, "height": 1080},
+            "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "timeout": 30000,
+            "navigation_timeout": 60000
+        }
+    
+    async def initialize(self):
+        """Инициализация браузера"""
+        if not HAS_PLAYWRIGHT:
+            raise ImportError("Playwright не установлен. Установите: pip install playwright")
+        
+        try:
+            logger.info(f"🌐 Инициализация драйвера {self.bookmaker}...")
+            
+            # Запуск Playwright
+            self.playwright = await async_playwright().start()
+            
+            # Запуск браузера
+            self.browser = await self.playwright.chromium.launch(
+                headless=self.headless,
+                args=[
+                    "--disable-blink-features=AutomationControlled",
+                    "--disable-dev-shm-usage",
+                    "--no-sandbox"
+                ]
+            )
+            
+            # Создание контекста
+            self.context = await self.browser.new_context(
+                viewport=self.config["viewport"],
+                user_agent=self.config["user_agent"],
+                ignore_https_errors=True,
+                java_script_enabled=True
+            )
+            
+            # Создание страницы
+            self.page = await self.context.new_page()
+            
+            # Настройка таймаутов
+            self.page.set_default_timeout(self.config["timeout"])
+            self.page.set_default_navigation_timeout(self.config["navigation_timeout"])
+            
+            self.is_initialized = True
+            logger.info(f"✅ Драйвер {self.bookmaker} инициализирован")
+            
+        except Exception as e:
+            logger.error(f"❌ Ошибка инициализации драйвера {self.bookmaker}: {e}")
+            raise
+    
+    async def close(self):
+        """Закрытие браузера"""
+        try:
+            if self.page:
+                await self.page.close()
+            if self.context:
+                await self.context.close()
+            if self.browser:
+                await self.browser.close()
+            if self.playwright:
+                await self.playwright.stop()
+            
+            self.is_initialized = False
+            self.is_logged_in = False
+            
+            logger.info(f"🛑 Драйвер {self.bookmaker} закрыт")
+            
+        except Exception as e:
+            logger.error(f"❌ Ошибка закрытия драйвера {self.bookmaker}: {e}")
+    
+    @abstractmethod
+    async def login(self, credentials: Dict[str, str] = None) -> bool:
+        """
+        Авторизация в букмекере
+        
+        Args:
+            credentials: Учетные данные {"login": "...", "password": "..."}
         
         Returns:
             True если успешно
+        """
+        pass
+    
+    @abstractmethod
+    async def navigate_to_event(self, event_id: str, sport: str = "football") -> bool:
+        """
+        Переход на страницу события
+        
+        Args:
+            event_id: ID события
+            sport: Вид спорта
+        
+        Returns:
+            True если успешно
+        """
+        pass
+    
+    @abstractmethod
+    async def select_market(self, market: str) -> bool:
+        """
+        Выбор рынка (1X2, Total, Handicap)
+        
+        Args:
+            market: Название рынка
+        
+        Returns:
+            True если успешно
+        """
+        pass
+    
+    @abstractmethod
+    async def select_outcome(self, selection: str, handicap: float = None) -> bool:
+        """
+        Выбор исхода
+        
+        Args:
+            selection: Исход (1, X, 2, Over, Under)
+            handicap: Фора или тотал
+        
+        Returns:
+            True если успешно
+        """
+        pass
+    
+    @abstractmethod
+    async def enter_stake(self, amount: float) -> bool:
+        """
+        Ввод суммы ставки
+        
+        Args:
+            amount: Сумма ставки
+        
+        Returns:
+            True если успешно
+        """
+        pass
+    
+    @abstractmethod
+    async def confirm_bet(self) -> Optional[str]:
+        """
+        Подтверждение ставки
+        
+        Returns:
+            ID ставки или None
+        """
+        pass
+    
+    @abstractmethod
+    async def check_bet_result(self, bet_id: str) -> Optional[str]:
+        """
+        Проверка результата ставки
+        
+        Args:
+            bet_id: ID ставки
+        
+        Returns:
+            "won", "lost", "pending" или None
         """
         pass
     
@@ -63,158 +214,125 @@ class BaseBookmakerDriver(ABC):
         """
         pass
     
-    async def get_max_stake(self) -> Optional[float]:
+    async def screenshot(self, name: str = None) -> str:
         """
-        Проверка максимального лимита ставки
-        
-        Returns:
-            Максимальная ставка или None
-        """
-        try:
-            element = await self.page.query_selector(self.SELECTORS.get("max_stake_element", ""))
-            if element:
-                text = await element.text_content()
-                return self._parse_number(text)
-            return None
-        except:
-            return None
-    
-    async def place_bet(self, amount: float) -> bool:
-        """
-        Размещение ставки
+        Делает скриншот текущей страницы
         
         Args:
-            amount: Сумма ставки
+            name: Имя файла
+        
+        Returns:
+            Путь к файлу
+        """
+        if not self.page:
+            return ""
+        
+        filename = name or f"{self.bookmaker}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.png"
+        filepath = f"data/debug/{filename}"
+        
+        try:
+            await self.page.screenshot(path=filepath, full_page=False)
+            logger.debug(f"📸 Скриншот сохранен: {filepath}")
+            return filepath
+        except Exception as e:
+            logger.error(f"❌ Ошибка скриншота: {e}")
+            return ""
+    
+    async def wait_for_element(self, selector: str, timeout: int = None) -> bool:
+        """
+        Ожидание элемента на странице
+        
+        Args:
+            selector: CSS селектор
+            timeout: Таймаут в миллисекундах
+        
+        Returns:
+            True если элемент найден
+        """
+        if not self.page:
+            return False
+        
+        try:
+            await self.page.wait_for_selector(
+                selector,
+                timeout=timeout or self.config["timeout"]
+            )
+            return True
+        except Exception:
+            return False
+    
+    async def click_element(self, selector: str) -> bool:
+        """
+        Клик по элементу
+        
+        Args:
+            selector: CSS селектор
         
         Returns:
             True если успешно
         """
+        if not self.page:
+            return False
+        
         try:
-            # Ввод суммы
-            bet_input = await self.page.query_selector(self.SELECTORS.get("bet_input", ""))
-            if bet_input:
-                await bet_input.fill(str(amount))
-                await asyncio.sleep(1)
-                
-                # Клик подтвердить
-                confirm_btn = await self.page.query_selector("button:has-text('Поставить'), button:has-text('Place Bet')")
-                if confirm_btn:
-                    await confirm_btn.click()
-                    return True
-            
-            return False
+            await self.page.click(selector, timeout=self.config["timeout"])
+            return True
         except Exception as e:
-            logger.error(f"❌ Ошибка размещения ставки: {e}")
+            logger.error(f"❌ Ошибка клика по {selector}: {e}")
             return False
     
-    def _parse_number(self, text: str) -> Optional[float]:
-        """Парсинг числа из текста"""
-        import re
-        if not text:
-            return None
-        
-        # Удаляем пробелы и запятые
-        text = text.replace(' ', '').replace(',', '.')
-        
-        # Ищем число
-        match = re.search(r'[\d.]+', text)
-        if match:
-            try:
-                return float(match.group())
-            except:
-                return None
-        
-        return None
-    
-    async def smart_find_element(self, keywords: List[str], element_type: str = "button") -> Optional:
+    async def fill_input(self, selector: str, value: str) -> bool:
         """
-        Умный поиск элемента по ключевым словам
+        Заполнение поля ввода
         
         Args:
-            keywords: Ключевые слова (например, ["Войти", "Login"])
-            element_type: Тип элемента (button, input, div, etc.)
+            selector: CSS селектор
+            value: Значение
         
         Returns:
-            Элемент или None
+            True если успешно
         """
+        if not self.page:
+            return False
+        
         try:
-            # Ищем через JavaScript
-            result = await self.page.evaluate(f'''
-                () => {{
-                    const elements = document.querySelectorAll('{element_type}, a, div, span');
-                    const keywords = {keywords};
-                    
-                    for (let el of elements) {{
-                        const text = el.textContent.toLowerCase();
-                        for (let keyword of keywords) {{
-                            if (text.includes(keyword.toLowerCase())) {{
-                                return {{
-                                    found: true,
-                                    selector: el.tagName.toLowerCase() + '.' + el.className.split(' ')[0]
-                                }};
-                            }}
-                        }}
-                    }}
-                    return {{ found: false }};
-                }}
-            ''')
-            
-            if result.get('found'):
-                selector = result.get('selector')
-                return await self.page.query_selector(selector)
-            
-            return None
-            
+            await self.page.fill(selector, value, timeout=self.config["timeout"])
+            return True
         except Exception as e:
-            logger.debug(f"Умный поиск не сработал: {e}")
-            return None
+            logger.error(f"❌ Ошибка заполнения {selector}: {e}")
+            return False
     
-    async def auto_detect_selectors(self) -> Dict[str, str]:
+    async def get_text(self, selector: str) -> Optional[str]:
         """
-        Автоматическое определение селекторов
+        Получение текста элемента
+        
+        Args:
+            selector: CSS селектор
         
         Returns:
-            Словарь с селекторами
+            Текст или None
         """
-        detected = {}
+        if not self.page:
+            return None
         
-        # Поиск кнопки входа
-        login_btn = await self.smart_find_element(["Войти", "Login", "Вход", "Enter"])
-        if login_btn:
-            detected["login_button"] = "auto-detected"
-        
-        # Поиск поля логина
-        login_field = await self.smart_find_element(["Логин", "Login", "Username"], "input")
-        if login_field:
-            detected["username_field"] = "auto-detected"
-        
-        # Поиск поля пароля
-        pass_field = await self.page.query_selector("input[type='password']")
-        if pass_field:
-            detected["password_field"] = "input[type='password']"
-        
-        return detected
-
-
-# Глобальный реестр драйверов
-DRIVER_REGISTRY: Dict[str, type] = {}
-
-
-def register_driver(bookmaker_name: str):
-    """Декоратор для регистрации драйвера"""
-    def decorator(cls):
-        cls.BOOKMAKER_NAME = bookmaker_name
-        DRIVER_REGISTRY[bookmaker_name.lower()] = cls
-        return cls
-    return decorator
-
-
-def get_driver(bookmaker_name: str, page: Page, context: BrowserContext) -> Optional[BaseBookmakerDriver]:
-    """Получение драйвера для БК"""
-    driver_class = DRIVER_REGISTRY.get(bookmaker_name.lower())
+        try:
+            element = await self.page.wait_for_selector(
+                selector,
+                timeout=self.config["timeout"]
+            )
+            if element:
+                return await element.text_content()
+            return None
+        except Exception:
+            return None
     
-    if driver_class:
-        return driver_class(page, context)
-    else:
-        logger.warning(f"⚠️ Драйвер для {bookmaker_name} не найден, используем базовый")
-        return BaseBookmakerDriver(page, context)
+    async def random_delay(self, min_seconds: float = 0.5, max_seconds: float = 2.0):
+        """Случайная задержка для имитации человеческого поведения"""
+        import random
+        import asyncio
+        delay = random.uniform(min_seconds, max_seconds)
+        await asyncio.sleep(delay)
+    
+    def update_activity(self):
+        """Обновление времени последней активности"""
+        self.last_activity = datetime.utcnow()

@@ -1,24 +1,25 @@
 @echo off
-echo ================================================
-echo    GHOST IMPERIUM v1.0 Professional
-echo    Launching System...
-echo ================================================
+echo.
+echo ============================================================
+echo 👻 GHOST IMPERIUM PRO - Quick Start
+echo ============================================================
 echo.
 
-:: Активация виртуального окружения
-call venv\Scripts\activate.bat
-
-:: Запуск системы
-python start.py
-
-:: Если упало
-if errorlevel 1 (
+REM Check if EXE exists
+if exist "dist\GHOST_IMPERIUM_PRO\GHOST_IMPERIUM_PRO.exe" (
+    echo ✅ Starting GHOST IMPERIUM PRO...
+    start "" "dist\GHOST_IMPERIUM_PRO\GHOST_IMPERIUM_PRO.exe"
+) else (
+    echo ❌ EXE not found! Run build_exe.py first
     echo.
-    echo ================================================
-    echo    ERROR: Система завершилась с ошибкой
-    echo ================================================
-    echo.
-    echo Проверьте логи в data/logs/
-    echo.
-    pause
+    echo Building now...
+    python build_exe.py
+    if exist "dist\GHOST_IMPERIUM_PRO\GHOST_IMPERIUM_PRO.exe" (
+        echo ✅ Build complete! Starting...
+        start "" "dist\GHOST_IMPERIUM_PRO\GHOST_IMPERIUM_PRO.exe"
+    ) else (
+        echo ❌ Build failed. Check errors above.
+    )
 )
+
+pause

@@ -617,7 +617,7 @@ class BookmakerCard(ctk.CTkFrame):
         self._build_ui()
 
 
-class MainWindow(ctk.CTk):
+class PremiumUI(ctk.CTk):
     """Главное окно приложения"""
     
     def __init__(self):
@@ -657,6 +657,10 @@ class MainWindow(ctk.CTk):
         
         # Демо данные ОТКЛЮЧЕНЫ (для стабильности UI)
         # self._start_demo()
+    
+    def run(self):
+        """Запуск приложения"""
+        self.mainloop()
     
     def _create_sidebar(self):
         """Боковая панель"""

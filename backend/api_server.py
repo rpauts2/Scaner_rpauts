@@ -26,6 +26,9 @@ socketio = SocketIO(app, cors_allowed_origins="*", async_mode='eventlet')
 from backend.settings_manager import settings_manager
 from backend.storage.forks_history import forks_history_db
 
+# Импорт бонусного API
+from backend.bonus.bonus_api import register_bonus_api
+
 # Глобальные переменные (сканер запускается в отдельном потоке с собственным event loop)
 running = False
 scanner = None
@@ -572,9 +575,13 @@ def broadcast_log(log_entry):
 
 def run_server(host='0.0.0.0', port=5000, debug=False):
     """Запуск API сервера"""
+    # Регистрация бонусного API
+    register_bonus_api(app)
+    
     print(f"Starting server on {host}:{port}")
     print(f"GUI: http://localhost:{port}")
     print(f"API: http://localhost:{port}/api")
+    print(f"Bonus API: http://localhost:{port}/api/bonus")
     print("="*50)
     
     socketio.run(app, host=host, port=port, debug=debug)

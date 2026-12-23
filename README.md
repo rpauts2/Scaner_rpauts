@@ -1,171 +1,220 @@
-# Вилки Scanner — Высокоскоростной сканер арбитражных ситуаций
+# GHOST IMPERIUM PRO - Betting Scanner System
 
-## 🚀 Описание
+A comprehensive betting scanner system with multiple UI components and account management capabilities.
 
-Профессиональный сканер вилок для спортивных ставок с прямой интеграцией с API букмекеров.
+## 🚀 Quick Start
 
-### Преимущества
+### Installation
 
-- **Скорость**: Получение данных напрямую из JSON API (в 10-20 раз быстрее парсинга HTML)
-- **Точность**: Алгоритм нечеткого сравнения для склейки событий
-- **Безопасность**: Детектор ошибок и проверка правил букмекеров
-- **Масштабируемость**: Redis для хранения данных в оперативной памяти
+1. Install Python 3.10+ and pip
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## 📋 Требования
+3. Install Playwright browsers:
+   ```bash
+   playwright install
+   ```
 
+### Running the Application
+
+The application provides a unified command-line interface to run different components:
+
+```bash
+# Show help
+python main.py --help
+
+# Run simple UI
+python main.py --component simple_ui
+
+# Run premium UI
+python main.py --component premium_ui
+
+# Run account manager
+python main.py --component account_manager
+
+# Run auth test
+python main.py --component test_auth
+```
+
+## 📦 Components
+
+### 1. Simple UI (`simple_ui.py`)
+A lightweight, stable UI for basic account management and dashboard viewing.
+
+**Features:**
+- Account management panel
+- Dashboard with key metrics
+- Scanner interface
+- Settings configuration
+
+**Usage:**
+```bash
+python main.py --component simple_ui
+```
+
+### 2. Premium UI (`premium_ui.py`)
+Advanced UI with professional design, real-time updates, and comprehensive features.
+
+**Features:**
+- Professional dashboard with live charts
+- Real-time fork scanning
+- Account management with authentication
+- Bookmaker monitoring
+- Socket.IO integration for live updates
+- Status monitoring and notifications
+
+**Usage:**
+```bash
+python main.py --component premium_ui
+```
+
+### 3. Account Manager (`account_manager.py`)
+Backend system for managing betting accounts with encryption and authentication.
+
+**Features:**
+- Encrypted account storage
+- Multi-bookmaker support (Marathonbet, Pinnacle, Fonbet)
+- Automated login and balance checking
+- Proxy support
+- Account statistics and monitoring
+
+**Usage:**
+```bash
+python main.py --component account_manager
+```
+
+### 4. Auth Test (`test_auth.py`)
+Testing utility for validating authentication with bookmakers.
+
+**Features:**
+- Marathonbet authentication testing
+- Screenshot debugging
+- Error reporting and analysis
+
+**Usage:**
+```bash
+python main.py --component test_auth
+```
+
+## 🔧 Configuration
+
+### API Integration
+The Premium UI connects to a backend API server:
+- Default API URL: `http://localhost:5000`
+- Socket.IO for real-time updates
+- REST endpoints for account management
+
+### Account Setup
+1. Use the account manager to add betting accounts
+2. Support for multiple bookmakers:
+   - Marathonbet
+   - Pinnacle
+   - Fonbet
+   - Olimp
+   - Bet365
+   - Betwinner
+
+3. Optional proxy configuration for each account
+
+### Security
+- Account passwords are encrypted using Fernet
+- AES encryption for sensitive data
+- Secure storage in JSON format
+
+## 🎨 UI Features
+
+### Premium UI Highlights
+- **Professional Design**: Modern dark theme with custom colors
+- **Real-time Updates**: Live fork detection and status monitoring
+- **Interactive Charts**: Profit tracking and bank distribution
+- **Status Indicators**: System health and connection status
+- **Toast Notifications**: User-friendly feedback system
+
+### Dashboard Metrics
+- Total bank balance
+- Active forks count
+- Profit tracking
+- ROI calculations
+- Bookmaker performance
+
+## 🛠️ Development
+
+### Adding New Bookmakers
+1. Create a new auth engine class inheriting from `BaseAuthEngine`
+2. Implement the `login()` and `check_balance()` methods
+3. Add the engine to the `AuthManager` engines dictionary
+4. Update the UI to support the new bookmaker
+
+### Customizing UI
+- Colors are defined in the `Colors` class
+- Components can be extended or modified
+- Custom widgets available for advanced features
+
+## 📋 Requirements
+
+### Python Dependencies
+- `customtkinter` - Modern UI framework
+- `playwright` - Browser automation
+- `cryptography` - Encryption
+- `requests` - HTTP client
+- `python-socketio` - Real-time communication
+
+### System Requirements
+- Windows 10+ or Linux/macOS
 - Python 3.10+
-- Redis 6+
-- Windows 10/11 или Linux
+- 4GB RAM minimum
+- Internet connection for bookmaker access
 
-## 🔧 Установка
+## 🔍 Troubleshooting
 
-### 1. Установка Redis
+### Common Issues
 
-**Windows:**
+1. **Playwright not installed**:
+   ```bash
+   playwright install
+   ```
+
+2. **Missing dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Account login failures**:
+   - Check credentials
+   - Verify proxy settings
+   - Review debug screenshots
+
+4. **UI not loading**:
+   - Check Python version
+   - Verify customtkinter installation
+
+### Debug Mode
+Run components with debug flag for detailed logging:
 ```bash
-# Скачайте с https://github.com/microsoftarchive/redis/releases
-# Или используйте Docker:
-docker run -d -p 6379:6379 redis:latest
+python main.py --component simple_ui --debug
 ```
 
-**Linux:**
-```bash
-sudo apt-get update
-sudo apt-get install redis-server
-sudo systemctl start redis
-```
+## 📄 License
 
-### 2. Установка зависимостей Python
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-```bash
-cd backend
-pip install -r requirements.txt
-```
+## 🤝 Contributing
 
-### 3. Настройка конфигурации
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
 
-Отредактируйте `config.ini`:
-```ini
-[redis]
-host = localhost
-port = 6379
+## 📞 Support
 
-[server]
-min_profitability = 1.0  # Минимальная доходность вилки (%)
-update_interval = 1.0    # Частота обновления (сек)
-```
+For issues and questions:
+- Check the troubleshooting section
+- Review debug logs
+- Create an issue with detailed information
 
-## 🏃 Запуск
+---
 
-### Быстрый старт
-
-```bash
-cd backend
-python main.py
-```
-
-### Пример вывода
-
-```
-12:30:45 | INFO     | backend:main:run_cycle - Запуск цикла сканирования...
-12:30:46 | INFO     | backend:main:fetch_all_events - marathon: получено 145 событий
-12:30:47 | INFO     | backend:main:fetch_all_events - pinnacle: получено 203 событий
-12:30:47 | INFO     | backend:main:match_events - Сопоставлено матчей: 89
-12:30:48 | INFO     | backend:main:find_forks - Найдено вилок: 5
-
-============================================================
-НАЙДЕНО ВИЛОК: 5
-============================================================
-
-🎯 Man Utd vs Liverpool
-   Лига: Premier League
-   Рынок: 1X2
-   Доходность: 2.34%
-   Уверенность: 0.95
-   Ноги:
-      • marathon: 1 @ 2.85 (45.2%)
-      • pinnacle: X @ 3.40 (32.1%)
-      • pinnacle: 2 @ 2.90 (22.7%)
-```
-
-## 📁 Структура проекта
-
-```
-backend/
-├── main.py              # Точка входа
-├── config.py            # Конфигурация
-├── parsers/             # Парсеры букмекеров
-│   ├── base.py          # Базовый класс
-│   ├── marathon.py      # Marathonbet
-│   └── pinnacle.py      # Pinnacle
-├── mapping/             # Склейка событий
-│   ├── matcher.py       # Нечеткое сравнение
-│   └── normalizer.py    # Нормализация
-├── engine/              # Математика
-│   ├── calculator.py    # Расчет вилок
-│   ├── detector.py      # Детектор ошибок
-│   └── rules.py         # Правила БК
-└── storage/             # Хранение
-    └── redis_client.py  # Redis клиент
-```
-
-## ⚙️ Настройка
-
-### Добавление нового букмекера
-
-1. Создайте файл `backend/parsers/newbk.py`:
-```python
-from .base import BaseParser, Event, Odds
-
-class NewBkParser(BaseParser):
-    async def fetch_events(self) -> List[Event]:
-        # Реализация
-        pass
-```
-
-2. Добавьте в `config.ini`:
-```ini
-[parsers]
-enabled = ["pinnacle", "marathon", "newbk"]
-```
-
-### Изменение порогов
-
-В `backend/engine/calculator.py`:
-```python
-MIN_PROFIT = 1.0  # Минимальная доходность
-MAX_PROFIT = 30.0  # Максимальная (для фильтрации ошибок)
-```
-
-## 🧪 Тестирование
-
-```bash
-cd backend
-python -m pytest tests/
-```
-
-## 🛡️ Важные предупреждения
-
-1. **API ключи**: Для Pinnacle требуется API ключ
-2. **Лимиты**: Соблюдайте лимиты запросов к БК
-3. **Правила**: Разные БК имеют разные правила расчета
-
-## 📈 Roadmap
-
-- [x] Базовые парсеры (Pinnacle, Marathon)
-- [x] Матчинг событий
-- [x] Поиск вилок 1X2
-- [x] Детектор ошибок
-- [x] Desktop клиент (Electron)
-- [x] Авто-беттинг (базовый)
-- [ ] Парсеры Fonbet, Olimp
-- [ ] Telegram уведомления
-- [ ] Мобильное приложение
-
-## 📞 Поддержка
-
-Логи сохраняются в `logs/scanner_YYYY-MM-DD.log`
-
-## ⚠️ Дисклеймер
-
-Использование сканера может нарушать правила букмекеров. Используйте на свой страх и риск.
+**⚠️ Legal Notice**: This software is for educational purposes only. Users are responsible for complying with all applicable laws and terms of service of betting providers.

@@ -1,12 +1,13 @@
+# =====================================================
+# GHOST IMPERIUM v1.0 - Git Ignore
+# =====================================================
+
 # Python
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
-env/
-venv/
-ENV/
 build/
 develop-eggs/
 dist/
@@ -23,6 +24,12 @@ wheels/
 .installed.cfg
 *.egg
 
+# Virtual Environment
+ghost_env/
+venv/
+ENV/
+env/
+
 # IDE
 .vscode/
 .idea/
@@ -30,30 +37,54 @@ wheels/
 *.swo
 *~
 
-# Логи
-logs/
-*.log
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
 
-# Конфигурация с секретами
+# Logs
+*.log
+data/logs/*
+!data/logs/.gitkeep
+
+# Data (sensitive)
+data/accounts.json
+data/.key
+data/sessions/*
+!data/sessions/.gitkeep
+data/debug/*
+!data/debug/.gitkeep
+
+# Environment
 .env
 .env.local
-config.local.ini
+.env.production
 
-# База данных
-data/*.db
-data/*.sqlite
+# Build
+dist/
+build/
+*.spec
+*.exe
+*.msi
 
-# Redis dump
-dump.rdb
-
-# Тесты
+# Cache
 .pytest_cache/
 .coverage
 htmlcov/
 
-# OS
-.DS_Store
-Thumbs.db
+# Temporary
+*.tmp
+*.temp
+*.bak
+*.backup
 
-# Экспорты
-data/exports/
+# Captcha
+captcha_*.png
+debug_*.png
+
+# Browser
+.playwright/
